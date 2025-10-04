@@ -1,0 +1,54 @@
+Create database myhometasks;
+
+create extension if not exists "uuid-ossp";
+
+Create table users (
+    id UUID primary key default uuid_generate_v4(),
+    first_name varchar(100) not null,
+    last_name varchar(100),
+    email varchar(255) unique not null,
+    password varchar(255) not null,
+    phone_number varchar(50) unique,
+    address text
+     );
+
+Create table posts (
+    id UUID primary key default uuid_generate_v4(),
+    title varchar(255) not null,
+    slug varchar(255) unique not null,
+    content text, 
+    user_id UUID not null,
+
+    CONSTRAINT fk_user
+        FOREIGN KEY(user_id)
+        REFERENCES users(id)
+        on delete cascade
+);
+
+Create table comments(
+    id UUID primary key default uuid_generate_v4(),
+    content text not null,
+    post_id UUID not null,
+    user_id UUID not null,
+    created_at TIMESTAMPTZ default now(),
+
+    CONSTRAINT fk_post
+        FOREIGN KEY(post_id)
+        REFERENCES posts(id)
+        on delete cascade,
+
+    CONSTRAINT fk_user
+        FOREIGN KEY(user_id)
+        REFERENCES users(id)
+        on delete cascade
+);
+
+Insert into users (first_name,last_name,email,password,phone_number) values
+('Alisher','Yondoshaliyev','alisher@gmail.com','qwerty123','+998944484555'),
+('Jasmina','Valiyeva','jasmi@gmail.com','parol46579','+998895446655');
+
+Insert into posts(title,slug,content,user_id) values
+('PostgreSQL haqida','postgresql-haqida','Bu mening birinchi maqolam','91f97572-cd62-4a42-8061-7b672f9f4635');
+
+Insert into comments(content,post_id,user_id) values
+('Juda foydali post','9823e00d-d067-4480-9b4b-9881c8ebc1cd','3cc3f5b4-39ee-4da2-9fe0-1be9c48dd319');
